@@ -63,11 +63,11 @@ export const AlbumAndVideo = {
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 270px), 1fr))", gap: 16 }}>
       <FavAlbumCard title="Me and my friends" coverUrl={IMG} photoCountText="24 photos"
-        authorName="HeatherAlvarez" savedAtText="Saved 3 Aug" onOpen={noop} onRemove={noop} />
+        authorName="HeatherAlvarez" savedAtText="Saved 3 Aug" onOpen={noop} onAuthorClick={noop} onRemove={noop} />
       <FavAlbumCard title="Premium set" coverUrl={IMG2} photoCountText="12 photos" premium
-        authorName="EmilyMays" savedAtText="Saved 28 Jul" onOpen={noop} onRemove={noop} />
+        authorName="EmilyMays" savedAtText="Saved 28 Jul" onOpen={noop} onAuthorClick={noop} onRemove={noop} />
       <FavVideoCard title="Me Posing Seductively in a Bedroom" thumbUrl={IMG}
-        durationText="7:24" authorName="EmilyMays" onOpen={noop} onRemove={noop} />
+        durationText="7:24" authorName="EmilyMays" onOpen={noop} onAuthorClick={noop} onRemove={noop} />
     </div>
   ),
 };
@@ -78,10 +78,10 @@ export const Posts = {
       <FavPostCard authorName="Nova-Lane" authorAvatarUrl={AVATAR} timeAgoText="4 months ago"
         body="I felt like dressing up, putting music on, and filming something playful. Subscribers are getting the bolder version first."
         tags={["Collars", "Ice Play", "Lingerie"]} reactionCount={4} commentCount={3}
-        onOpen={noop} onRemove={noop} />
+        onOpen={noop} onAuthorClick={noop} onRemove={noop} />
       <FavPostCard authorName="EmilyMays" authorAvatarUrl={AVATAR} timeAgoText="1 week ago"
         body="Like my new bikini??" reactionCount={2} commentCount={0}
-        onOpen={noop} onRemove={noop} />
+        onOpen={noop} onAuthorClick={noop} onRemove={noop} />
     </div>
   ),
 };

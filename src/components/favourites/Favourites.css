@@ -418,6 +418,38 @@
   text-decoration: underline;
 }
 
+/* Author avatar + name as a profile link: looks exactly like the plain text
+   it replaces (buttons do not inherit font/colour by default). */
+.bond-fav-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bond-fav-author:hover .bond-fav-card__meta,
+.bond-fav-author:hover .bond-fav-card__title,
+.bond-fav-card__title--link:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+.bond-fav-card__title--link {
+  cursor: pointer;
+}
+.bond-fav-author:focus-visible,
+.bond-fav-card__title--link:focus-visible {
+  outline: 2px solid #c99cff;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
 /* --- empty state --- */
 .bond-fav-empty {
   display: flex;
