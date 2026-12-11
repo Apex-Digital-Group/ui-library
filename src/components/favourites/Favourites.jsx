@@ -74,6 +74,39 @@ function AvatarImg({ url, name, className }) {
   );
 }
 
+// Author avatar + name. With onAuthorClick it is one button that opens the
+// author's profile; without it, the same plain text as before.
+function Author({ name, avatarUrl, onAuthorClick, nameClassName = "bond-fav-card__meta" }) {
+  const content = (
+    <>
+      <AvatarImg url={avatarUrl} name={name} className="bond-fav-avatar bond-fav-avatar--sm" />
+      {name ? <span className={nameClassName}>{name}</span> : null}
+    </>
+  );
+  if (!onAuthorClick) return content;
+  return (
+    <button type="button" className="bond-fav-author" title={name || undefined}
+      onClick={(e) => { e.stopPropagation(); onAuthorClick(); }}>
+      {content}
+    </button>
+  );
+}
+
+// Card title. With onOpen it opens the item, same as the media above it. A
+// span (not a button) so the two-line clamp keeps working.
+function Title({ title, onOpen }) {
+  if (!onOpen) return <span className="bond-fav-card__title">{title}</span>;
+  return (
+    <span className="bond-fav-card__title bond-fav-card__title--link" role="button" tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); }
+      }}>
+      {title}
+    </span>
+  );
+}
+
 function RemoveButton({ onRemove, label = "Remove from favourites" }) {
   if (!onRemove) return null;
   return (
@@ -146,6 +179,7 @@ export function FavAlbumCard({
   authorAvatarUrl,
   savedAtText,
   onOpen,
+  onAuthorClick,
   onRemove,
 }) {
   return (
@@ -167,10 +201,9 @@ export function FavAlbumCard({
         </div>
       </div>
       <div className="bond-fav-card__body">
-        <span className="bond-fav-card__title">{title}</span>
+        <Title title={title} onOpen={onOpen} />
         <div className="bond-fav-card__meta-row">
-          <AvatarImg url={authorAvatarUrl} name={authorName} className="bond-fav-avatar bond-fav-avatar--sm" />
-          {authorName ? <span className="bond-fav-card__meta">{authorName}</span> : null}
+          <Author name={authorName} avatarUrl={authorAvatarUrl} onAuthorClick={onAuthorClick} />
           {savedAtText ? <span className="bond-fav-card__meta bond-fav-card__meta--dim bond-fav-card__meta--right">{savedAtText}</span> : null}
         </div>
       </div>
@@ -186,6 +219,7 @@ export function FavVideoCard({
   authorName,
   authorAvatarUrl,
   onOpen,
+  onAuthorClick,
   onRemove,
 }) {
   return (
@@ -201,10 +235,9 @@ export function FavVideoCard({
         </div>
       </div>
       <div className="bond-fav-card__body">
-        <span className="bond-fav-card__title">{title}</span>
+        <Title title={title} onOpen={onOpen} />
         <div className="bond-fav-card__meta-row">
-          <AvatarImg url={authorAvatarUrl} name={authorName} className="bond-fav-avatar bond-fav-avatar--sm" />
-          {authorName ? <span className="bond-fav-card__meta">{authorName}</span> : null}
+          <Author name={authorName} avatarUrl={authorAvatarUrl} onAuthorClick={onAuthorClick} />
           <span className="bond-fav-price-pill bond-fav-card__meta--right">{priceText || "Free"}</span>
         </div>
       </div>
@@ -228,6 +261,7 @@ export function FavPostCard({
   reactionCounts = null,
   commentCount = 0,
   onOpen,
+  onAuthorClick,
   onRemove,
 }) {
   const hasMedia = Boolean(media && media.url);
@@ -254,8 +288,8 @@ export function FavPostCard({
       ) : null}
       <div className="bond-fav-card__body">
         <div className="bond-fav-post__head">
-          <AvatarImg url={authorAvatarUrl} name={authorName} className="bond-fav-avatar bond-fav-avatar--sm" />
-          <span className="bond-fav-card__title">{authorName}</span>
+          <Author name={authorName} avatarUrl={authorAvatarUrl} onAuthorClick={onAuthorClick}
+            nameClassName="bond-fav-card__title" />
           {timeAgoText ? (
             <span className="bond-fav-card__meta bond-fav-card__meta--dim bond-fav-post__time">{timeAgoText}</span>
           ) : null}

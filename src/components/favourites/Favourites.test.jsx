@@ -168,3 +168,49 @@ describe('FavEmptyState', () => {
     expect(screen.queryByText('Browse creators')).toBeNull()
   })
 })
+
+describe('author and title links', () => {
+  const cards = [
+    ['FavVideoCard', (p) => <FavVideoCard title="Morning Sun" authorName="Thor" {...p} />],
+    ['FavAlbumCard', (p) => <FavAlbumCard title="Beach" authorName="Thor" {...p} />],
+    ['FavPostCard', (p) => <FavPostCard authorName="Thor" body="hi" {...p} />],
+  ]
+
+  it.each(cards)('%s: author avatar and name open the profile, not the item', (_, card) => {
+    const onOpen = vi.fn()
+    const onAuthorClick = vi.fn()
+    const { container } = render(card({ onOpen, onAuthorClick, authorAvatarUrl: 'a.jpg' }))
+    const author = screen.getByRole('button', { name: 'Thor' })
+    expect(author.querySelector('img')).not.toBeNull()  // avatar is inside the link
+    fireEvent.click(screen.getByText('Thor'))
+    fireEvent.click(author.querySelector('img'))
+    expect(onAuthorClick).toHaveBeenCalledTimes(2)
+    expect(onOpen).not.toHaveBeenCalled()
+    expect(container.querySelectorAll('.bond-fav-author')).toHaveLength(1)
+  })
+
+  it.each(cards)('%s: no onAuthorClick keeps the author as plain text', (_, card) => {
+    const { container } = render(card({}))
+    expect(container.querySelector('.bond-fav-author')).toBeNull()
+    expect(screen.getByText('Thor').closest('button')).toBeNull()
+  })
+
+  it.each([
+    ['FavVideoCard', (p) => <FavVideoCard title="Morning Sun" {...p} />],
+    ['FavAlbumCard', (p) => <FavAlbumCard title="Morning Sun" {...p} />],
+  ])('%s: the title opens the item, by click and by keyboard', (_, card) => {
+    const onOpen = vi.fn()
+    render(card({ onOpen }))
+    const title = screen.getByRole('button', { name: 'Morning Sun' })
+    fireEvent.click(title)
+    fireEvent.keyDown(title, { key: 'Enter' })
+    fireEvent.keyDown(title, { key: ' ' })
+    fireEvent.keyDown(title, { key: 'a' })
+    expect(onOpen).toHaveBeenCalledTimes(3)
+  })
+
+  it('a title without onOpen is plain text', () => {
+    render(<FavVideoCard title="Morning Sun" />)
+    expect(screen.queryByRole('button', { name: 'Morning Sun' })).toBeNull()
+  })
+})
