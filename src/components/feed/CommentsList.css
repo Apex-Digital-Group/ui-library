@@ -173,7 +173,7 @@
   transform: rotate(180deg);
 }
 
-/* Reaction hover-picker — matches PostCard's __picker so both feel the same */
+/* Reaction picker — matches PostCard's __picker so both feel the same */
 .bond-comments__reaction-anchor {
   position: relative;
   display: inline-flex;
@@ -185,8 +185,8 @@
   margin-bottom: 8px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
+  gap: 2px;
+  padding: 5px 8px;
   background: #1a0e2e;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 9999px;
@@ -194,16 +194,48 @@
   z-index: 15;
 }
 .bond-comments__picker-btn {
-  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  font-size: 20px;
   line-height: 1;
-  background: transparent;
+  background-color: transparent;
   border: 0;
-  padding: 2px;
+  border-radius: 9999px;
+  padding: 0;
   cursor: pointer;
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, background-color 0.12s ease;
 }
 .bond-comments__picker-btn:hover {
-  transform: scale(1.3);
+  transform: scale(1.2);
+}
+.bond-comments__picker-btn--active {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+.bond-comments__picker-btn:focus-visible,
+.bond-comments__react-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+.bond-comments__react-btn {
+  min-height: 28px;
+}
+/* Replies sit further right; keep the row inside a phone screen. */
+@media (max-width: 480px) {
+  .bond-comments__item--nested .bond-comments__picker {
+    left: -44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bond-comments__picker-btn {
+    transition: none;
+  }
+  .bond-comments__picker-btn:hover {
+    transform: none;
+  }
 }
 
 /* Aggregated reaction summary — LinkedIn-style overlapping badges */
@@ -326,4 +358,18 @@
 }
 .bond-comments__composer textarea:focus {
   border-color: rgba(139, 69, 255, 0.4);
+}
+/* A control inside the field's right edge (emoji button) */
+.bond-comments__composer--addon {
+  position: relative;
+}
+.bond-comments__composer--addon textarea {
+  padding-right: 44px;
+}
+.bond-comments__composer-addon {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: inline-flex;
+  transform: translateY(-50%);
 }

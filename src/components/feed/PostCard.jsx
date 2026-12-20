@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { Heart, MessageCircle, Send, Bookmark, MoreHorizontal, Lock } from "lucide-react";
 import "./PostCard.css";
 
-// 6 reactions, 1:1 with the host (like/love/haha/wow/sad/angry).
-import ReactionStack, { REACTION_EMOJI, REACTION_ORDER } from "./ReactionStack";
+// The platform reactions, 1:1 with the host.
+import ReactionStack, { REACTION_DISPLAY_ORDER, REACTION_EMOJI, REACTION_LABEL, REACTION_ORDER } from "./ReactionStack";
 
 /**
  * base44 PostCard — Instagram-style feed card matching base44's Feed page:
@@ -73,7 +73,7 @@ export default function PostCard({
   // REACTION_ORDER as the picker, so both stay visually consistent.
   const reactionEntries = Object.entries(reactionCounts || {}).filter(([name, c]) => c > 0 && REACTION_EMOJI[name]);
   const reactionTotal = reactionEntries.reduce((sum, [, c]) => sum + c, 0);
-  const orderIndex = (name) => REACTION_ORDER.indexOf(name);
+  const orderIndex = (name) => REACTION_DISPLAY_ORDER.indexOf(name);
   let topReactionNames = [...reactionEntries]
     .sort((a, b) => (b[1] - a[1]) || (orderIndex(a[0]) - orderIndex(b[0])))
     .slice(0, 3)
@@ -95,6 +95,7 @@ export default function PostCard({
   const item = media[isGallery ? mediaIndex : 0] || media[0];
   const stop = (e) => e.stopPropagation();
 
+  const commentInputRef = useRef(null);
   const pickReaction = (name) => { onReact ? onReact(name) : onToggleLike && onToggleLike(); setShowPicker(false); };
   const submit = (e) => { e.preventDefault(); if ((comments.value || "").trim()) comments.onSubmit && comments.onSubmit(); };
 
@@ -137,7 +138,7 @@ export default function PostCard({
     </div>
   ) : null;
 
-  const likeLabel = currentReaction ? currentReaction.charAt(0).toUpperCase() + currentReaction.slice(1) : "Like";
+  const likeLabel = currentReaction ? REACTION_LABEL[currentReaction] || currentReaction.charAt(0).toUpperCase() + currentReaction.slice(1) : "Like";
   const actionColumnCount = 3 + (onToggleSave ? 1 : 0);
 
   const actionsRow = (
@@ -164,7 +165,8 @@ export default function PostCard({
         {showPicker && onReact ? (
           <div className="bond-post-card__picker" onClick={stop}>
             {REACTION_ORDER.map((name) => (
-              <button key={name} type="button" title={name} className="bond-post-card__picker-btn"
+              <button key={name} type="button" title={name} aria-label={`React with ${REACTION_LABEL[name]}`}
+                aria-pressed={currentReaction === name} className="bond-post-card__picker-btn"
                 onClick={(e) => { stop(e); pickReaction(name); }}>
                 {REACTION_EMOJI[name]}
               </button>
@@ -333,8 +335,16 @@ export default function PostCard({
             <span className="bond-post-card__comment-avatar">
               {currentUserAvatarUrl ? <img src={currentUserAvatarUrl} alt="" /> : null}
             </span>
-            <input type="text" className="bond-post-card__comment-input" placeholder="Add a comment..."
+            <input ref={commentInputRef} type="text" className="bond-post-card__comment-input" placeholder="Add a comment..."
               value={comments.value || ""} onChange={(e) => comments.onChange && comments.onChange(e.target.value)} />
+            {/* Host-supplied control inside the field (e.g. an emoji button). */}
+            {comments.renderInputAddon
+              ? comments.renderInputAddon({
+                  inputRef: commentInputRef,
+                  value: comments.value || "",
+                  onChange: (next) => comments.onChange && comments.onChange(next),
+                })
+              : null}
             <button type="submit" className="bond-post-card__comment-post" disabled={!(comments.value || "").trim()}>Post</button>
           </form>
         ) : null}
