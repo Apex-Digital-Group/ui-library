@@ -143,38 +143,66 @@ function ReactionPicker({ current, onPick, onClose, focusOnOpen }) {
 
 function ReplyComposer({ onSubmit, onCancel, placeholder = "Reply…", renderAddon }) {
   const [value, setValue] = useState("");
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
   const inputRef = useRef(null);
-  const submit = () => {
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+  // onSubmit may return a promise. If it resolves to `false` or rejects, the
+  // reply was not posted: keep what was typed so it can be sent again.
+  const submit = async () => {
     const trimmed = value.trim();
-    if (!trimmed) return;
-    onSubmit(trimmed);
-    setValue("");
+    if (!trimmed || sending) return;
+    setSending(true);
+    setFailed(false);
+    let ok = true;
+    try {
+      ok = (await onSubmit(trimmed)) !== false;
+    } catch {
+      ok = false;
+    }
+    if (!mounted.current) return;
+    setSending(false);
+    if (ok) setValue("");
+    else setFailed(true);
   };
   return (
-    <div className={`bond-comments__composer bond-comments__composer--reply ${renderAddon ? "bond-comments__composer--addon" : ""}`}>
-      <textarea
-        ref={inputRef}
-        rows={1}
-        value={value}
-        placeholder={placeholder}
-        aria-label={placeholder}
-        onChange={(e) => setValue(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            submit();
-          } else if (e.key === "Escape") {
-            // Close only this composer — don't let Esc bubble on to a host
-            // modal (antd closes the whole post modal on Esc).
-            e.stopPropagation();
-            onCancel && onCancel();
-          }
-        }}
-        autoFocus
-      />
-      {/* Host-supplied control inside the field (e.g. an emoji button). */}
-      {renderAddon ? (
-        <span className="bond-comments__composer-addon">{renderAddon({ inputRef, value, onChange: setValue })}</span>
+    <div className="bond-comments__composer-wrap">
+      <div className="bond-comments__composer bond-comments__composer--reply">
+        <div className={`bond-comments__composer-field ${renderAddon ? "bond-comments__composer--addon" : ""}`}>
+          <textarea
+            ref={inputRef}
+            rows={1}
+            value={value}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            onChange={(e) => setValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                submit();
+              } else if (e.key === "Escape") {
+                // Close only this composer — don't let Esc bubble on to a host
+                // modal (antd closes the whole post modal on Esc).
+                e.stopPropagation();
+                onCancel && onCancel();
+              }
+            }}
+            autoFocus
+          />
+          {/* Host-supplied control inside the field (e.g. an emoji button). */}
+          {renderAddon ? (
+            <span className="bond-comments__composer-addon">{renderAddon({ inputRef, value, onChange: setValue })}</span>
+          ) : null}
+        </div>
+        {/* Enter still submits; the button is for touch keyboards, where Enter
+            is not an obvious "send". */}
+        <button type="button" className="bond-comments__composer-send" disabled={!value.trim() || sending} onClick={submit}>
+          {sending ? "Posting…" : "Post"}
+        </button>
+      </div>
+      {failed ? (
+        <p role="alert" className="bond-comments__composer-error">Your reply was not posted. Try again.</p>
       ) : null}
     </div>
   );
@@ -360,8 +388,8 @@ function CommentNode({
             <ReplyComposer
               renderAddon={renderComposerAddon}
               onCancel={() => setReplying(false)}
-              onSubmit={(text) => {
-                onSubmitReply && onSubmitReply(comment, text);
+              onSubmit={async (text) => {
+                if (onSubmitReply && (await onSubmitReply(comment, text)) === false) return false;
                 setReplying(false);
                 setShowReplies(true);
               }}
@@ -397,8 +425,8 @@ function CommentNode({
                   renderAddon={renderComposerAddon}
                   placeholder="Add a reply…"
                   onCancel={() => setReplying(false)}
-                  onSubmit={(text) => {
-                    onSubmitReply && onSubmitReply(comment, text);
+                  onSubmit={async (text) => {
+                    if (onSubmitReply && (await onSubmitReply(comment, text)) === false) return false;
                     setReplying(false);
                   }}
                 />

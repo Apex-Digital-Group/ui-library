@@ -313,6 +313,7 @@
 .bond-comments__thread-composer .bond-comments__composer {
   margin-top: 0;
   flex: 1 1 auto;
+  min-width: 0;
 }
 
 .bond-comments__hide-replies {
@@ -336,7 +337,7 @@
   cursor: pointer;
 }
 
-/* Inline reply composer — no send button; Enter submits, Esc cancels */
+/* Inline reply composer — Post button or Enter submits, Esc cancels */
 .bond-comments__composer {
   margin-top: 10px;
   display: flex;
@@ -345,6 +346,10 @@
 }
 .bond-comments__composer textarea {
   flex: 1 1 auto;
+  /* a textarea's default column width would push the Post button off a
+     narrow screen */
+  min-width: 0;
+  width: 100%;
   display: block;
   resize: none;
   border-radius: 20px;
@@ -358,6 +363,46 @@
 }
 .bond-comments__composer textarea:focus {
   border-color: rgba(139, 69, 255, 0.4);
+}
+.bond-comments__composer-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+}
+.bond-comments__composer-send {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: #8b45ff;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bond-comments__composer-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.bond-comments__composer-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #ff9db0;
+}
+.bond-comments__composer-send:focus-visible {
+  outline: 2px solid #c9a8ff;
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .bond-comments__composer-send {
+    min-height: 44px;
+  }
+}
+.bond-comments__composer-send:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 /* A control inside the field's right edge (emoji button) */
 .bond-comments__composer--addon {
