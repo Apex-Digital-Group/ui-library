@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import CommentsList from './CommentsList'
 import { REACTION_ORDER } from './ReactionStack'
 
@@ -88,6 +88,47 @@ describe('CommentsList reactions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'React' }))
     expect(onRequireAuth).toHaveBeenCalledTimes(1)
     expect(screen.queryByRole('group', { name: 'Choose a reaction' })).toBeNull()
+  })
+})
+
+describe('CommentsList reply Post button', () => {
+  it('sends the reply on click, and is disabled while the field is empty', () => {
+    const onSubmitReply = vi.fn()
+    render(<CommentsList comments={[comment()]} onSubmitReply={onSubmitReply} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reply' }))
+
+    const post = screen.getByRole('button', { name: 'Post' })
+    expect(post.disabled).toBe(true)
+
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '  Love this  ' } })
+    expect(post.disabled).toBe(false)
+    fireEvent.click(post)
+
+    expect(onSubmitReply).toHaveBeenCalledTimes(1)
+    expect(onSubmitReply.mock.calls[0][1]).toBe('Love this')
+  })
+})
+
+describe('CommentsList reply that fails to post', () => {
+  it('keeps the typed text and says so when the host reports a failure', async () => {
+    const onSubmitReply = vi.fn().mockResolvedValue(false)
+    render(<CommentsList comments={[comment()]} onSubmitReply={onSubmitReply} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reply' }))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Love this' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Post' }))
+
+    expect((await screen.findByRole('alert')).textContent).toMatch(/not posted/)
+    expect(screen.getByRole('textbox').value).toBe('Love this')
+  })
+
+  it('closes the reply field once the host has posted it', async () => {
+    const onSubmitReply = vi.fn().mockResolvedValue(undefined)
+    render(<CommentsList comments={[comment()]} onSubmitReply={onSubmitReply} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Reply' }))
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Love this' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Post' }))
+
+    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull())
   })
 })
 
